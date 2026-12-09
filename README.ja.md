@@ -54,6 +54,55 @@ mpe-pdf <file.md|dir> [さらに file や dir ...]
   `fonts.conf` を参照してください。
 - どの環境でも同じ出力になるよう、Chrome のバージョンは `setup.sh` で固定しています。
 
+## 日本語フォントの変更
+
+デフォルトでは、手動の MPE エクスポートに合わせて、かなは Noto Sans JP、漢字は Microsoft YaHei を使用します。
+日本語全体に別のフォントを使う場合は、クローンした `global.css` を編集します。
+
+1. フォントの正確なファミリー名を確認します。このツールは `C:\Windows\Fonts` のフォントのみを参照します。
+   自分でインストールしたフォントは「すべてのユーザーに対してインストール」でインストールしてください。
+
+   ```bash
+   FONTCONFIG_FILE="$PWD/fonts.conf" fc-list : family | grep -iE 'meiryo|kyokasho'
+   ```
+
+   表示された名前をそのまま使用してください。ファイル名など似た名前では動作しません。
+   たとえば `UD Digi Kyokasho N-R` は使えず、`UD Digi Kyokasho N` は使えます。
+   `fc-list` がない場合は `sudo apt install fontconfig` でインストールしてください。
+
+2. `global.css` の 2 行目 (本文) の日本語フォントを置き換えます。
+
+   メイリオ:
+
+   ```bash
+   sed -i '2s/"KanaJP","Microsoft YaHei"/"Meiryo"/' global.css
+   ```
+
+   UD デジタル 教科書体 N (手書き風の教科書体。テスト時に違いがすぐ分かります):
+
+   ```bash
+   sed -i '2s/"KanaJP","Microsoft YaHei"/"UD Digi Kyokasho N"/' global.css
+   ```
+
+   コード内の日本語も変更する場合は、`2s` を `3s` に変えて同じコマンドを実行します。
+   英数字のフォント (Segoe UI または Arial、コードは Consolas) は、リストの前の方にあるため変わりません。
+
+3. 行が変更されたことを確認します。文字列が一致しなかった場合、`sed` は何も変更せず、エラーも表示しません。
+
+   ```bash
+   sed -n 2p global.css
+   ```
+
+4. テストファイルをエクスポートし、PDF を Acrobat Reader で開きます。
+   ファイル → プロパティ (Ctrl+D) → フォント で、実際に使用されたフォントを確認できます。
+
+デフォルトのフォントに戻すには `git restore global.css` を実行します。
+
+注意:
+
+- フォントを変えると改行位置や改ページ位置が変わるため、手動の MPE エクスポートとは一致しなくなります。
+- `global.css` を編集していると、`git pull` で競合することがあります。pull の前に `git stash`、後に `git stash pop` を実行してください。
+
 ## ファイル一覧
 
 | ファイル | 役割 |
