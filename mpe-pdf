@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Export Markdown files to PDF the same way as VS Code
+# "Markdown Preview Enhanced > Export > Chrome (Puppeteer) > PDF",
+# matching the fonts of a manual Windows export.
+# Usage: mpe-pdf <file.md|dir> [more files/dirs...]
+#   dir  -> every *.md directly inside it
+# The PDF is written next to each .md (overwrites the existing PDF).
+set -euo pipefail
+T="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+[ $# -ge 1 ] || { sed -n 2,8p "$0"; exit 1; }
+export LD_LIBRARY_PATH="$T/libs/usr/lib/x86_64-linux-gnu" FONTCONFIG_FILE="$T/fonts.conf" \
+       GCSS="$T/global.css" PARGS="--font-render-hinting=none" \
+       CHROME="$(ls "$T"/browsers/chrome-headless-shell/*/chrome-headless-shell-linux64/chrome-headless-shell | head -1)"
+rc=0
+for arg in "$@"; do
+  if [ -d "$arg" ]; then dir="$(readlink -f "$arg")"; mapfile -t files < <(cd "$dir" && ls -1 *.md)
+  else dir="$(dirname "$(readlink -f "$arg")")"; files=("$(basename "$arg")"); fi
+  node "$T/run.mjs" "$dir" "${files[@]}" | tee /dev/stderr | grep -q '^FAIL' && rc=1 || true
+done
+exit $rc

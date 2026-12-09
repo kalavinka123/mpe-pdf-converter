@@ -1,0 +1,3 @@
+@font-face{font-family:"KanaJP";font-weight:100 900;src:local("Noto Sans JP");unicode-range:U+3040-30FF,U+31F0-31FF,U+FF66-FF9F,U+300C-300D,U+3001-3002,U+FF08-FF09,U+FF1A;}
+.markdown-preview.markdown-preview, .markdown-preview.markdown-preview *:not(code):not(pre):not(kbd):not(samp){font-family:'Helvetica Neue',Helvetica,'Segoe UI',Arial,freesans,"KanaJP","Microsoft YaHei",sans-serif;}
+.markdown-preview.markdown-preview code, .markdown-preview.markdown-preview pre{font-family:Menlo,Monaco,Consolas,'Courier New',"KanaJP","Microsoft YaHei",monospace;}
